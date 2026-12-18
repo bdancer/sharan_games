@@ -44,7 +44,9 @@ def svg():
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         page = Path(tmp) / "icon.html"
-        page.write_text(f'<!DOCTYPE html><html><body style="margin:0;background:transparent">{svg()}</body></html>')
+        page.write_text(
+            f'<!DOCTYPE html><html><body style="margin:0;background:transparent">{svg()}</body></html>'
+        )
         shot = Path(tmp) / "icon.png"
         subprocess.run(
             [
