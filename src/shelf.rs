@@ -65,6 +65,8 @@ pub struct Shelf {
     rings: Vec<Anim>,
     scroll: f32,
     most_scroll: f32,
+    /// The chosen poster is to be scrolled into view at the next frame.
+    reveal: bool,
     menu: bool,
     /// 1 or 3: see App::turned.
     held: usize,
@@ -100,6 +102,7 @@ impl Shelf {
             rings: (0..n).map(|i| Anim::at((i == chosen) as u8 as f32)).collect(),
             scroll: 0.0,
             most_scroll: 0.0,
+            reveal: true,
             menu: false,
             held: 3,
             gestures: Gestures::default(),
@@ -109,6 +112,7 @@ impl Shelf {
     }
     fn choose(&mut self, i: usize) {
         self.chosen = i;
+        self.reveal = true;
         for (j, r) in self.rings.iter_mut().enumerate() {
             r.go((i == j) as u8 as f32, 300.0, now());
         }
@@ -204,6 +208,11 @@ impl Shelf {
         let gap = 2.0 * q;
         let n = self.games.len();
         self.most_scroll = (n as f32 * (pw + gap) + add_w - (end - x)).max(0.0);
+        if std::mem::take(&mut self.reveal) {
+            // the whole of the chosen poster on the screen, with its neighbours where there is room
+            let left = self.chosen as f32 * (pw + gap);
+            self.scroll = self.scroll.min(left - gap).max(left + pw + gap - (end - x));
+        }
         self.scroll = self.scroll.clamp(0.0, self.most_scroll);
         let cy = c.h / 2.0;
         // room for the ring of the first one; on the cutout's side the posters stop at the margin, on the other at the edge
