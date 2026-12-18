@@ -206,8 +206,9 @@ impl Shelf {
         self.most_scroll = (n as f32 * (pw + gap) + add_w - (end - x)).max(0.0);
         self.scroll = self.scroll.clamp(0.0, self.most_scroll);
         let cy = c.h / 2.0;
-        // room for the ring of the first one
-        c.clip(Some(Rect::new(x - 2.0 * q, 0.0, c.whole().w + c.w, c.h)));
+        // room for the ring of the first one; on the cutout's side the posters stop at the margin, on the other at the edge
+        let stop = if self.held == 1 { end } else { c.w };
+        c.clip(Some(Rect::new(x - 2.0 * q, 0.0, stop - x + 2.0 * q, c.h)));
         let mut moving = false;
         for i in 0..n {
             let k = self.rings[i].value(t);

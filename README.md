@@ -50,7 +50,7 @@ Raze itself goes into `~/raze` on the phone, started by `~/raze/run.sh <main fil
 | From | To |
 |---|---|
 | `target/aarch64-unknown-linux-gnu/release/sharan-games` | `/home/defaultuser/raze/launcher/sharan-games` |
-| `install/raze.png` | `/home/defaultuser/raze/launcher/raze.png` |
+| `install/raze.png` | `/home/defaultuser/raze/launcher/raze-icon.png` (a new name for a new picture: the home screen remembers its look of an icon by its path) |
 | `install/raze.desktop` | `/home/defaultuser/.local/share/applications/raze.desktop` |
 
 What Raze prints goes to `~/raze/last-run.log`. `sharan-games --help` does not exist; the options for tests are at the top of `src/main.rs`. `uv run tools/icon.py` draws the icon again.

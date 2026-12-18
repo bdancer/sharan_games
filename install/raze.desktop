@@ -2,7 +2,7 @@
 Type=Application
 Name=Raze
 Comment=Build engine games for Sailfish OS
-Icon=/home/defaultuser/raze/launcher/raze.png
+Icon=/home/defaultuser/raze/launcher/raze-icon.png
 Exec=/home/defaultuser/raze/launcher/sharan-games
 X-Nemo-Application-Type=no-invoker
 X-Sharan-Replaces=sailfish-office.desktop
