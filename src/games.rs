@@ -81,7 +81,7 @@ fn game(dir: &Path) -> Option<Game> {
     // An add-on in a folder of its own, as Blood: Fresh Supply keeps Cryptic Passage: Raze knows it by its script
     // (grpinfo.txt) and picks it with -ini before the main file.
     // A Duke add-on that Raze doesn't know by its checksum (a repacked Nuclear Winter): its .grp is loaded over the game
-    // with -file, and its .con, if there is one, is the main script.
+    // with -file, and its .con, if there is one, is loaded the same way and is the main script.
     for addon in sorted_dirs(&dir.join("addons")) {
         let names: Vec<String> =
             fs::read_dir(&addon).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
@@ -90,7 +90,10 @@ fn game(dir: &Path) -> Option<Game> {
         let args = match (ending(".grp"), ending(".ini"), ending(".con")) {
             (Some(grp), _, con) => {
                 let mut args = vec!["-file".into(), addon.join(grp).to_string_lossy().into_owned()];
-                args.extend(con.map(|c| ["-con".into(), addon.join(c).to_string_lossy().into_owned()]).into_iter().flatten());
+                // Raze looks the -con name up among the files it loaded, so the script is loaded too
+                args.extend(
+                    con.map(|c| ["-file".into(), addon.join(&c).to_string_lossy().into_owned(), "-con".into(), c]).into_iter().flatten(),
+                );
                 args
             }
             (None, Some(script), _) | (None, None, Some(script)) => vec!["-ini".into(), script],
@@ -199,7 +202,10 @@ mod tests {
         let path = |f: &str| winter.join(f).to_string_lossy().into_owned();
         assert_eq!(
             (&duke.choices[2].main, &duke.choices[2].args[..]),
-            (&root.join("duke/DUKE3D.GRP"), &["-file".to_string(), path("Game-NW.grp"), "-con".into(), path("Game-NW.con")][..])
+            (
+                &root.join("duke/DUKE3D.GRP"),
+                &["-file".to_string(), path("Game-NW.grp"), "-file".into(), path("Game-NW.con"), "-con".into(), "Game-NW.con".into()][..]
+            )
         );
 
         // what it remembers comes back as it was
