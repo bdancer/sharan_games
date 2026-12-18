@@ -80,14 +80,23 @@ fn game(dir: &Path) -> Option<Game> {
     }
     // An add-on in a folder of its own, as Blood: Fresh Supply keeps Cryptic Passage: Raze knows it by its script
     // (grpinfo.txt) and picks it with -ini before the main file.
+    // A Duke add-on that Raze doesn't know by its checksum (a repacked Nuclear Winter): its .grp is loaded over the game
+    // with -file, and its .con, if there is one, is the main script.
     for addon in sorted_dirs(&dir.join("addons")) {
-        let script = fs::read_dir(&addon).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).find(|n| {
-            let n = n.to_ascii_lowercase();
-            n.ends_with(".ini") || n.ends_with(".con")
-        });
-        if let (Some(script), Some(name)) = (script, addon.file_name()) {
-            choices.push(Choice { label: name.to_string_lossy().into(), main: main.clone(), args: vec!["-ini".into(), script] });
-        }
+        let names: Vec<String> =
+            fs::read_dir(&addon).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+        let ending = |end: &str| names.iter().find(|n| n.to_ascii_lowercase().ends_with(end)).cloned();
+        let Some(name) = addon.file_name() else { continue };
+        let args = match (ending(".grp"), ending(".ini"), ending(".con")) {
+            (Some(grp), _, con) => {
+                let mut args = vec!["-file".into(), addon.join(grp).to_string_lossy().into_owned()];
+                args.extend(con.map(|c| ["-con".into(), addon.join(c).to_string_lossy().into_owned()]).into_iter().flatten());
+                args
+            }
+            (None, Some(script), _) | (None, None, Some(script)) => vec!["-ini".into(), script],
+            (None, None, None) => continue,
+        };
+        choices.push(Choice { label: name.to_string_lossy().into(), main: main.clone(), args });
     }
     let fresh_supply = title == "Blood" && find(dir, "BloodEX.kpf").is_some();
     Some(Game {
@@ -156,6 +165,8 @@ mod tests {
         let files = [
             "duke/DUKE3D.GRP",
             "duke/dukedc.grp",
+            "duke/addons/Nuclear Winter/Game-NW.grp",
+            "duke/addons/Nuclear Winter/Game-NW.con",
             "blood/BLOOD.RFF",
             "blood/sounds.rff",
             "blood/BloodEX.kpf",
@@ -179,8 +190,17 @@ mod tests {
             ("Cryptic Passage", &root.join("blood/BLOOD.RFF"), &["-ini".to_string(), "CRYPTIC.INI".into()][..])
         );
         let duke = &games[1];
-        assert_eq!(duke.choices.iter().map(|c| c.label.as_str()).collect::<Vec<_>>(), ["Duke Nukem 3D", "Duke It Out in D.C."]);
+        assert_eq!(
+            duke.choices.iter().map(|c| c.label.as_str()).collect::<Vec<_>>(),
+            ["Duke Nukem 3D", "Duke It Out in D.C.", "Nuclear Winter"]
+        );
         assert_eq!((duke.choices[1].main.clone(), duke.poster.clone()), (root.join("duke/dukedc.grp"), None));
+        let winter = root.join("duke/addons/Nuclear Winter");
+        let path = |f: &str| winter.join(f).to_string_lossy().into_owned();
+        assert_eq!(
+            (&duke.choices[2].main, &duke.choices[2].args[..]),
+            (&root.join("duke/DUKE3D.GRP"), &["-file".to_string(), path("Game-NW.grp"), "-con".into(), path("Game-NW.con")][..])
+        );
 
         // what it remembers comes back as it was
         let file = root.join("state");
@@ -196,7 +216,17 @@ mod tests {
         for f in files.iter().copied().chain(["state"]) {
             fs::remove_file(root.join(f)).unwrap();
         }
-        for d in ["blood/addons/Cryptic Passage", "blood/addons", "blood", "duke", "half", "other", ""] {
+        for d in [
+            "blood/addons/Cryptic Passage",
+            "blood/addons",
+            "blood",
+            "duke/addons/Nuclear Winter",
+            "duke/addons",
+            "duke",
+            "half",
+            "other",
+            "",
+        ] {
             fs::remove_dir(root.join(d)).unwrap();
         }
     }
