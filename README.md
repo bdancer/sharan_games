@@ -7,7 +7,7 @@
 ### Your Build engine games, on a shelf.
 
 A game launcher for Raze on Sailfish OS.<br>
-Part of [Sharan](https://github.com/bdancer/sharan).
+It shares its drawing code with [Sharan](https://github.com/bdancer/sharan) and works without it.
 
 </div>
 
@@ -45,7 +45,7 @@ You need [Rust](https://rustup.rs) with the phone's target, and [uv](https://doc
     rustup target add aarch64-unknown-linux-gnu
     uv run ../sharan/shared/check.py build --release
 
-It comes to the phone in the package `raze`, with Raze built for Sailfish OS (its source: https://github.com/bdancer/raze, branch `sailfish`):
+It comes to the phone in the package `raze`, with Raze built for Sailfish OS (its source: https://github.com/bdancer/raze_rtx, branch `raze_sailfish`):
 
 | Where | What |
 |---|---|
