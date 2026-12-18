@@ -1,12 +1,14 @@
 //! A launcher for Raze on Sailfish OS: the games in ~/games on a shelf, sideways like the games.
 //!
-//!   sharan-games               one game starts at once, more come on the shelf, none get the page that says how
+//!   sharan-raze                one game starts at once, more come on the shelf, none get the page that says how
 //!   --games DIR                the games' folder, ~/games without it
-//!   --run PROGRAM              what starts a game, ~/raze/run.sh without it: PROGRAM <main file> [Raze's arguments];
-//!                              what it prints goes to last-run.log beside it
+//!   --run PROGRAM              what starts a game: PROGRAM <main file> [Raze's arguments]; without it the package's
+//!                              ../libexec/sharan-raze/run.sh beside this program (/usr/bin/sharan-raze)
 //!   --held 1|3                 as if the phone was held so: 1 its left side up, 3 its right side
 //!   --shot FILE                writes a frame to FILE (PPM, as the compositor gets it) after two seconds
 //!   --for SECONDS              closes by itself
+//!
+//! What Raze prints goes to ~/.cache/sharan-raze/last-run.log.
 mod games;
 mod shelf;
 
@@ -44,10 +46,13 @@ fn options() -> Result<Options, String> {
     Ok(o)
 }
 
-/// Raze with the game, as run.sh wants it; what it prints goes to last-run.log beside run.sh.
-fn raze(run: &Path, c: &Choice) -> Result<Command, String> {
-    let log = run.with_file_name("last-run.log");
-    let out = File::create(&log).map_err(|e| format!("{}: {e}", log.display()))?;
+/// Raze with the game, as run.sh wants it; what it prints goes to the log.
+fn raze(run: &Path, log: &Path, c: &Choice) -> Result<Command, String> {
+    let out = log
+        .parent()
+        .map_or(Ok(()), std::fs::create_dir_all)
+        .and_then(|()| File::create(log))
+        .map_err(|e| format!("{}: {e}", log.display()))?;
     let err = out.try_clone().map_err(|e| e.to_string())?;
     let mut cmd = Command::new(run);
     cmd.arg(&c.main).args(&c.args).stdout(out).stderr(err);
@@ -64,7 +69,12 @@ fn main() {
     };
     let o = options().unwrap_or_else(|e| stop(2, e));
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_else(|| stop(1, "HOME is not set".into())));
-    let run = o.run.clone().unwrap_or(home.join("raze/run.sh"));
+    // the package's place: /usr/bin/sharan-raze runs /usr/libexec/sharan-raze/run.sh
+    let run = o.run.clone().unwrap_or_else(|| {
+        let exe = std::env::current_exe().unwrap_or_else(|e| stop(1, format!("this program's place: {e}")));
+        exe.ancestors().nth(2).unwrap_or(Path::new("/")).join("libexec/sharan-raze/run.sh")
+    });
+    let log = home.join(".cache/sharan-raze/last-run.log");
     let state_file = home.join(".local/share/sharan-games/state");
     let games = games::scan(&o.games.clone().unwrap_or(home.join("games")));
     let mut state = State::load(&state_file);
@@ -73,7 +83,7 @@ fn main() {
         // one game: no shelf, Raze takes the launcher's place
         state.start(&games[0].id, 0, seconds());
         let _ = state.save(&state_file); // a lost date of play is no reason not to play
-        let e = raze(&run, &games[0].choices[0]).map(|mut c| c.exec().to_string());
+        let e = raze(&run, &log, &games[0].choices[0]).map(|mut c| c.exec().to_string());
         stop(1, format!("{}: {}", run.display(), e.unwrap_or_else(|e| e)));
     }
     if state.always {
@@ -99,7 +109,7 @@ fn main() {
             if let Err(e) = app.state.save(&app.state_file) {
                 eprintln!("{}: {e}", app.state_file.display());
             }
-            match raze(&run, &choice).and_then(|mut cmd| cmd.status().map_err(|e| e.to_string())) {
+            match raze(&run, &log, &choice).and_then(|mut cmd| cmd.status().map_err(|e| e.to_string())) {
                 Ok(s) if !s.success() => eprintln!("{} ended: {s}", run.display()),
                 Ok(_) => {}
                 Err(e) => eprintln!("{}: {e}", run.display()),
