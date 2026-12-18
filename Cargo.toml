@@ -1,0 +1,32 @@
+[package]
+name = "sharan-games"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# Sharan's repository must lie beside this one, as ../sharan: the window, the drawing and the picture decoder are shared
+[dependencies]
+ui = { path = "../sharan/shared/ui" }
+library = { path = "../sharan/shared/library" }
+image = { version = "0.25", default-features = false, features = ["png"] }   # the blur and the icon; MIT or Apache-2.0
+libc = "0.2"                                                                # the phone's time zone; MIT or Apache-2.0
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+undocumented_unsafe_blocks = "deny"
+unwrap_used = "deny"                    # outside tests, see clippy.toml
+missing_safety_doc = "deny"
+await_holding_lock = "deny"
+significant_drop_in_scrutinee = "deny"  # a lock held through a whole match or loop by accident
+mem_forget = "deny"
+allow_attributes_without_reason = "deny"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
