@@ -1,14 +1,14 @@
 //! A launcher for Raze on Sailfish OS: the games in ~/games on a shelf, sideways like the games.
 //!
-//!   sharan-raze                one game starts at once, more come on the shelf, none get the page that says how
+//!   raze                       one game starts at once, more come on the shelf, none get the page that says how
 //!   --games DIR                the games' folder, ~/games without it
 //!   --run PROGRAM              what starts a game: PROGRAM <main file> [Raze's arguments]; without it the package's
-//!                              ../libexec/sharan-raze/run.sh beside this program (/usr/bin/sharan-raze)
+//!                              ../libexec/raze/run.sh beside this program (/usr/bin/raze)
 //!   --held 1|3                 as if the phone was held so: 1 its left side up, 3 its right side
 //!   --shot FILE                writes a frame to FILE (PPM, as the compositor gets it) after two seconds
 //!   --for SECONDS              closes by itself
 //!
-//! What Raze prints goes to ~/.cache/sharan-raze/last-run.log.
+//! What Raze prints goes to ~/.cache/raze/last-run.log.
 mod games;
 mod shelf;
 
@@ -69,12 +69,12 @@ fn main() {
     };
     let o = options().unwrap_or_else(|e| stop(2, e));
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_else(|| stop(1, "HOME is not set".into())));
-    // the package's place: /usr/bin/sharan-raze runs /usr/libexec/sharan-raze/run.sh
+    // the package's place: /usr/bin/raze runs /usr/libexec/raze/run.sh
     let run = o.run.clone().unwrap_or_else(|| {
         let exe = std::env::current_exe().unwrap_or_else(|e| stop(1, format!("this program's place: {e}")));
-        exe.ancestors().nth(2).unwrap_or(Path::new("/")).join("libexec/sharan-raze/run.sh")
+        exe.ancestors().nth(2).unwrap_or(Path::new("/")).join("libexec/raze/run.sh")
     });
-    let log = home.join(".cache/sharan-raze/last-run.log");
+    let log = home.join(".cache/raze/last-run.log");
     let state_file = home.join(".local/share/sharan-games/state");
     let games = games::scan(&o.games.clone().unwrap_or(home.join("games")));
     let mut state = State::load(&state_file);

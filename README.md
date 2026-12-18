@@ -45,15 +45,15 @@ You need [Rust](https://rustup.rs) with the phone's target, and [uv](https://doc
     rustup target add aarch64-unknown-linux-gnu
     uv run ../sharan/shared/check.py build --release
 
-It comes to the phone in the package `sharan-raze`, with Raze built for Sailfish OS (its source: https://github.com/bdancer/raze, branch `sailfish`):
+It comes to the phone in the package `raze`, with Raze built for Sailfish OS (its source: https://github.com/bdancer/raze, branch `sailfish`):
 
 | Where | What |
 |---|---|
-| `/usr/bin/sharan-raze` | this launcher (`target/aarch64-unknown-linux-gnu/release/sharan-games`) |
-| `/usr/libexec/sharan-raze/` | Raze: `run.sh <main file> [Raze's arguments]` starts it |
-| `/usr/share/applications/sharan-raze.desktop` | the icon on the home screen, from `install/raze.desktop` |
+| `/usr/bin/raze` | this launcher (`target/aarch64-unknown-linux-gnu/release/sharan-games`) |
+| `/usr/libexec/raze/` | Raze: `run.sh <main file> [Raze's arguments]` starts it |
+| `/usr/share/applications/raze.desktop` | the icon on the home screen, from `install/raze.desktop` |
 
-Raze keeps its settings and saved games in `~/.config/raze`. What it prints goes to `~/.cache/sharan-raze/last-run.log`. `sharan-games --help` does not exist; the options for tests are at the top of `src/main.rs` (`--run` starts another Raze). `uv run tools/icon.py` draws the icon again.
+Raze keeps its settings and saved games in `~/.config/raze`. What it prints goes to `~/.cache/raze/last-run.log`. `sharan-games --help` does not exist; the options for tests are at the top of `src/main.rs` (`--run` starts another Raze). `uv run tools/icon.py` draws the icon again.
 
 It is an independent project, not made or supported by the maker of Sailfish OS.
 
