@@ -2,10 +2,11 @@
 Type=Application
 Name=Raze
 Comment=Build engine games for Sailfish OS
-Icon=/home/defaultuser/raze/launcher/raze-icon.png
-Exec=/home/defaultuser/raze/launcher/sharan-games
+Icon=raze
+Exec=/usr/bin/sailjail -p raze.desktop /usr/bin/raze
 X-Nemo-Application-Type=no-invoker
-X-Sharan-Replaces=sailfish-office.desktop
 
 [X-Sailjail]
-Sandboxing=Disabled
+OrganizationName=io.bnblab
+ApplicationName=raze
+Permissions=Audio;Documents;RemovableMedia;Sensors

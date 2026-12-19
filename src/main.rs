@@ -1,7 +1,7 @@
-//! A launcher for Raze on Sailfish OS: the games in ~/games on a shelf, sideways like the games.
+//! A launcher for Raze on Sailfish OS: the games in Documents/Games and on memory cards on a shelf, sideways like the games.
 //!
 //!   raze                       one game starts at once, more come on the shelf, none get the page that says how
-//!   --games DIR                the games' folder, ~/games without it
+//!   --games DIR                the games' folder, instead of Documents/Games, the memory cards' Games and ~/games
 //!   --run PROGRAM              what starts a game: PROGRAM <main file> [Raze's arguments]; without it the package's
 //!                              ../libexec/raze/run.sh beside this program (/usr/bin/raze)
 //!   --held 1|3                 as if the phone was held so: 1 its left side up, 3 its right side
@@ -76,7 +76,7 @@ fn main() {
     });
     let log = home.join(".cache/raze/last-run.log");
     let state_file = home.join(".local/share/sharan-games/state");
-    let games = games::scan(&o.games.clone().unwrap_or(home.join("games")));
+    let games = games::scan(&o.games.clone().map_or_else(|| games::roots(&home), |g| vec![g]));
     let mut state = State::load(&state_file);
     let mut start = None;
     if games.len() == 1 {

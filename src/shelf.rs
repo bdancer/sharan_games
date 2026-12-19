@@ -243,7 +243,7 @@ impl Shelf {
         c.rect(r, 1.4 * q, fade(th.on, 0.04));
         c.ring(r, 1.4 * q, 0.14 * q, fade(th.on, 0.22));
         let font = (1.05 * q, Weight::Medium);
-        let lines = wrap(c, "Add a game: copy its folder into games", font, r.w - 3.2 * q);
+        let lines = wrap(c, "Add a game: copy its folder into Documents/Games", font, r.w - 3.2 * q);
         let line = 1.5 * font.0;
         let top = cy - (3.4 * q + 0.8 * q + lines.len() as f32 * line) / 2.0;
         c.text("+", r.center().0, top + 1.7 * q, (3.4 * q, Weight::Medium), Align::Center, th.on);
@@ -260,7 +260,7 @@ impl Shelf {
         let col = (end - x - 4.0 * q) / 2.0;
         let head = (2.6 * q, Weight::Semibold);
         let body = (1.25 * q, Weight::Medium);
-        let text = "Raze plays games you own: it needs their original files. Put each game in a folder of its own under `games` in your home folder, then come back here.";
+        let text = "Raze plays games you own: it needs their original files. Put each game in a folder of its own in `Documents/Games`, from a computer over USB, or in `Games` on a memory card, then come back here.";
         let lines = wrap(c, text, body, col);
         let h = 2.6 * q * 1.2 + q + lines.len() as f32 * 1.6 * body.0;
         let mut y = mid - h / 2.0;

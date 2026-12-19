@@ -1,4 +1,4 @@
-//! The games in ~/games, one folder each, known by the main file that Raze starts them with; their add-ons; and what
+//! The games in Documents/Games and on memory cards, one folder each, known by the main file that Raze starts them with; their add-ons; and what
 //! the launcher remembers between starts.
 use std::fs;
 use std::io;
@@ -61,9 +61,22 @@ fn sorted_dirs(dir: &Path) -> Vec<PathBuf> {
     dirs
 }
 
-/// Every game in a folder of its own under `root`, by folder name.
-pub fn scan(root: &Path) -> Vec<Game> {
-    sorted_dirs(root).iter().filter_map(|dir| game(dir)).collect()
+/// Where games are: Documents/Games, Games on each memory card (/run/media/<user>/<card>), and ~/games, where Raze
+/// 0.1.1 looked for them. Raze's sandbox lets it see only these.
+pub fn roots(home: &Path) -> Vec<PathBuf> {
+    let cards = sorted_dirs(Path::new("/run/media")).into_iter().flat_map(|user| sorted_dirs(&user)).map(|card| card.join("Games"));
+    [home.join("Documents/Games")].into_iter().chain(cards).chain([home.join("games")]).collect()
+}
+
+/// Every game in a folder of its own under the roots, by folder name; of two folders with the same name, the first.
+pub fn scan(roots: &[PathBuf]) -> Vec<Game> {
+    let mut games: Vec<Game> = Vec::new();
+    for g in roots.iter().flat_map(|root| sorted_dirs(root)).filter_map(|dir| game(&dir)) {
+        if !games.iter().any(|h| h.id == g.id) {
+            games.push(g);
+        }
+    }
+    games
 }
 fn game(dir: &Path) -> Option<Game> {
     let (main, title) = KNOWN.iter().find_map(|(main, needs, title)| {
@@ -183,7 +196,8 @@ mod tests {
             fs::create_dir_all(p.parent().unwrap()).unwrap();
             fs::write(&p, b"").unwrap();
         }
-        let games = scan(&root);
+        // a folder of the same name in a later root is left out
+        let games = scan(&[root.clone(), root.join("duke")]);
         assert_eq!(games.iter().map(|g| g.title.as_str()).collect::<Vec<_>>(), ["Blood", "Duke Nukem 3D"]);
         let blood = &games[0];
         assert_eq!((blood.edition.as_str(), blood.poster.clone()), ("Fresh Supply", Some(root.join("blood/poster.jpg"))));

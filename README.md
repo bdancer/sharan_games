@@ -22,7 +22,7 @@ It turns with the phone to either side, never stands upright, and keeps clear of
 
 ## Your Games
 
-Each game goes into a folder of its own in `~/games`. The launcher knows a game by its main file, in any case:
+Each game goes into a folder of its own in `Documents/Games`, which a computer sees when the phone is plugged in over USB, or in `Games` on a memory card. `~/games`, where Raze 0.1.1 looked, still works. The launcher knows a game by its main file, in any case:
 
 | Game | Main file |
 |---|---|
@@ -52,8 +52,9 @@ It comes to the phone in the package `raze`, with Raze built for Sailfish OS (it
 | `/usr/bin/raze` | this launcher (`target/aarch64-unknown-linux-gnu/release/sharan-games`) |
 | `/usr/libexec/raze/` | Raze: `run.sh <main file> [Raze's arguments]` starts it |
 | `/usr/share/applications/raze.desktop` | the icon on the home screen, from `install/raze.desktop` |
+| `/etc/sailjail/permissions/raze.profile` | the folders it keeps in its sandbox, from `install/raze.profile` |
 
-Raze keeps its settings and saved games in `~/.config/raze`. What it prints goes to `~/.cache/raze/last-run.log`. `sharan-games --help` does not exist; the options for tests are at the top of `src/main.rs` (`--run` starts another Raze). `uv run tools/icon.py` draws the icon again.
+It runs in the sandbox of Sailfish OS, with the permissions Audio, Documents, RemovableMedia and Sensors. Raze keeps its settings and saved games in `~/.config/raze`. What it prints goes to `~/.cache/raze/last-run.log`. `sharan-games --help` does not exist; the options for tests are at the top of `src/main.rs` (`--run` starts another Raze). `uv run tools/icon.py` draws the icon again.
 
 It is an independent project, not made or supported by the maker of Sailfish OS.
 
