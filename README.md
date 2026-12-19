@@ -50,7 +50,7 @@ It comes to the phone in the package `raze`, with Raze built for Sailfish OS (it
 | Where | What |
 |---|---|
 | `/usr/bin/raze` | this launcher (`target/aarch64-unknown-linux-gnu/release/sharan-games`) |
-| `/usr/libexec/raze/` | Raze: `run.sh <main file> [Raze's arguments]` starts it |
+| `/usr/libexec/raze/` | Raze; the launcher starts it as `run.sh <main file> [Raze's arguments]` there does |
 | `/usr/share/applications/raze.desktop` | the icon on the home screen, from `install/raze.desktop` |
 | `/etc/sailjail/permissions/raze.profile` | the folders it keeps in its sandbox, from `install/raze.profile` |
 
